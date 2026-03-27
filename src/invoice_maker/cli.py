@@ -7,6 +7,7 @@ Supports both:
 
 from __future__ import annotations
 
+import shutil
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -138,6 +139,155 @@ def generate(
     except ConfigError as e:
         if use_json:
             click.echo(format_error_json(command="generate", error=str(e)))
+            sys.exit(1)
+        raise click.ClickException(str(e)) from None
+
+
+@main.command()
+@click.option(
+    "--path", type=click.Path(path_type=Path), default=None, help="Directory to create config in"
+)
+def init(path):
+    """Initialise a config.yaml from the example template."""
+    target_dir = path or Path.cwd()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / "config.yaml"
+
+    if target.exists():
+        raise click.ClickException(f"Config already exists at {target}")
+
+    # Find config.example.yaml — look relative to the package, then cwd
+    example = Path(__file__).parent.parent.parent / "config.example.yaml"
+    if not example.exists():
+        example = Path.cwd() / "config.example.yaml"
+    if not example.exists():
+        raise click.ClickException("Could not find config.example.yaml template")
+
+    shutil.copy2(example, target)
+    click.echo(f"Config created at {target}")
+    click.echo("Edit it with your company, bank, and client details.")
+
+
+@main.command()
+@click.option("--config", "config_path", type=click.Path(path_type=Path), help="Config file path")
+@click.option("--json", "use_json", is_flag=True, help="Output structured JSON")
+def validate(config_path, use_json):
+    """Validate the config file."""
+    try:
+        resolved_path = resolve_config_path(explicit=config_path)
+        config = load_config(resolved_path)
+        validate_config(config)
+
+        num_clients = len(config.get("clients", {}))
+        num_banks = len(config.get("banks", {}))
+
+        if use_json:
+            click.echo(
+                format_json(
+                    command="validate",
+                    data={
+                        "valid": True,
+                        "config_path": str(resolved_path),
+                        "clients": num_clients,
+                        "banks": num_banks,
+                    },
+                )
+            )
+        else:
+            click.echo(f"Config valid: {resolved_path}")
+            click.echo(f"  {num_clients} client(s), {num_banks} bank account(s)")
+    except ConfigError as e:
+        if use_json:
+            click.echo(format_error_json(command="validate", error=str(e)))
+            sys.exit(1)
+        raise click.ClickException(str(e)) from None
+
+
+@main.command("list-clients")
+@click.option("--config", "config_path", type=click.Path(path_type=Path), help="Config file path")
+@click.option("--json", "use_json", is_flag=True, help="Output structured JSON")
+def list_clients(config_path, use_json):
+    """List all configured clients."""
+    try:
+        resolved_path = resolve_config_path(explicit=config_path)
+        config = load_config(resolved_path)
+
+        clients_data = []
+        for key, client_dict in config.get("clients", {}).items():
+            clients_data.append(
+                {
+                    "key": key,
+                    "name": client_dict.get("name", key),
+                    "currency": client_dict.get("currency", "GBP"),
+                    "default_rate": client_dict.get("default_rate", 0),
+                }
+            )
+
+        if use_json:
+            click.echo(format_json(command="list-clients", data={"clients": clients_data}))
+        else:
+            click.echo("Configured clients:")
+            for c in clients_data:
+                symbol = CURRENCIES.get(c["currency"], c["currency"])
+                click.echo(
+                    f"  {c['key']:15s} {c['name']:25s} {symbol}{c['default_rate']:.2f}/day"
+                )
+    except ConfigError as e:
+        if use_json:
+            click.echo(format_error_json(command="list-clients", error=str(e)))
+            sys.exit(1)
+        raise click.ClickException(str(e)) from None
+
+
+@main.command()
+@click.argument("client_key")
+@click.option("--config", "config_path", type=click.Path(path_type=Path), help="Config file path")
+@click.option("--json", "use_json", is_flag=True, help="Output structured JSON")
+def show(client_key, config_path, use_json):
+    """Show details for a specific client."""
+    try:
+        resolved_path = resolve_config_path(explicit=config_path)
+        config = load_config(resolved_path)
+        client = get_client(config, client_key)
+        symbol = CURRENCIES.get(client.currency, client.currency)
+
+        if use_json:
+            data = {
+                "key": client_key,
+                "name": client.name,
+                "currency": client.currency,
+                "default_rate": client.default_rate,
+                "default_description": client.default_description,
+                "address": client.address,
+                "contact": client.contact,
+                "email": client.email,
+                "convert_to": client.convert_to,
+                "po": client.po,
+                "bank": client.bank,
+                "payment_terms": client.payment_terms,
+                "vat_rate": client.vat_rate,
+            }
+            click.echo(format_json(command="show", data=data))
+        else:
+            click.echo(f"Client: {client.name}")
+            click.echo(f"  Rate:        {symbol}{client.default_rate:.2f}/day")
+            click.echo(f"  Currency:    {client.currency}")
+            click.echo(f"  Description: {client.default_description}")
+            if client.address:
+                click.echo(f"  Address:     {client.address.strip()}")
+            if client.email:
+                click.echo(f"  Email:       {client.email}")
+            if client.po:
+                click.echo(f"  PO:          {client.po}")
+            if client.bank:
+                click.echo(f"  Bank:        {client.bank}")
+            if client.payment_terms:
+                click.echo(f"  Terms:       {client.payment_terms}")
+            if client.vat_rate is not None:
+                click.echo(f"  VAT:         {client.vat_rate}%")
+    except ConfigError as e:
+        if use_json:
+            click.echo(format_error_json(command="show", error=str(e)))
             sys.exit(1)
         raise click.ClickException(str(e)) from None
 

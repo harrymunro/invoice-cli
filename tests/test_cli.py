@@ -124,3 +124,134 @@ class TestDefaultCommandFallback:
         assert result.exit_code == 0, f"Output: {result.output}"
         assert "INV-" in result.output
         assert "Acme Corp" in result.output
+
+
+class TestInitCommand:
+    """Tests for the init command."""
+
+    def test_init_creates_config(self, tmp_path: Path) -> None:
+        """init copies config.example.yaml to the target directory."""
+        from invoice_maker.cli import main
+
+        runner = CliRunner()
+        result = runner.invoke(main, ["init", "--path", str(tmp_path)], catch_exceptions=False)
+        assert result.exit_code == 0
+        assert (tmp_path / "config.yaml").exists()
+
+    def test_init_does_not_overwrite(self, tmp_path: Path) -> None:
+        """init refuses to overwrite an existing config.yaml."""
+        from invoice_maker.cli import main
+
+        (tmp_path / "config.yaml").write_text("existing: true")
+        runner = CliRunner()
+        result = runner.invoke(main, ["init", "--path", str(tmp_path)])
+        assert result.exit_code != 0
+        assert "already exists" in result.output
+
+
+class TestValidateCommand:
+    """Tests for the validate command."""
+
+    def test_valid_config(self, tmp_path: Path) -> None:
+        """validate reports a valid config file."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["validate", "--config", str(config_path)], catch_exceptions=False
+        )
+        assert result.exit_code == 0
+        assert "valid" in result.output.lower()
+
+    def test_valid_config_json(self, tmp_path: Path) -> None:
+        """validate --json outputs structured JSON with success=true."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["validate", "--config", str(config_path), "--json"], catch_exceptions=False
+        )
+        data = json.loads(result.output)
+        assert data["success"] is True
+        assert data["data"]["valid"] is True
+
+    def test_invalid_config(self, tmp_path: Path) -> None:
+        """validate exits non-zero for an invalid config."""
+        from invoice_maker.cli import main
+
+        config_path = tmp_path / "config.yaml"
+        config_path.write_text(yaml.dump({"banks": {}}))
+        runner = CliRunner()
+        result = runner.invoke(main, ["validate", "--config", str(config_path)])
+        assert result.exit_code != 0
+
+
+class TestListClientsCommand:
+    """Tests for the list-clients command."""
+
+    def test_list_clients(self, tmp_path: Path) -> None:
+        """list-clients shows all configured client keys."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["list-clients", "--config", str(config_path)], catch_exceptions=False
+        )
+        assert result.exit_code == 0
+        assert "acme" in result.output
+        assert "local" in result.output
+
+    def test_list_clients_json(self, tmp_path: Path) -> None:
+        """list-clients --json outputs structured JSON with client data."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["list-clients", "--config", str(config_path), "--json"], catch_exceptions=False
+        )
+        data = json.loads(result.output)
+        assert data["success"] is True
+        assert any(c["key"] == "acme" for c in data["data"]["clients"])
+
+
+class TestShowCommand:
+    """Tests for the show command."""
+
+    def test_show_client(self, tmp_path: Path) -> None:
+        """show displays client details in human-readable format."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["show", "acme", "--config", str(config_path)], catch_exceptions=False
+        )
+        assert result.exit_code == 0
+        assert "Acme Corp" in result.output
+        assert "USD" in result.output
+
+    def test_show_client_json(self, tmp_path: Path) -> None:
+        """show --json outputs structured JSON with client data."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(
+            main, ["show", "acme", "--config", str(config_path), "--json"], catch_exceptions=False
+        )
+        data = json.loads(result.output)
+        assert data["success"] is True
+        assert data["data"]["name"] == "Acme Corp"
+
+    def test_show_unknown_client(self, tmp_path: Path) -> None:
+        """show with an unknown client key exits non-zero."""
+        from invoice_maker.cli import main
+
+        config_path = _write_config(tmp_path)
+        runner = CliRunner()
+        result = runner.invoke(main, ["show", "unknown", "--config", str(config_path)])
+        assert result.exit_code != 0
