@@ -1,4 +1,4 @@
-# Contributing to invoice-maker
+# Contributing to invoice-cli
 
 Thank you for considering contributing! This guide will help you get started.
 

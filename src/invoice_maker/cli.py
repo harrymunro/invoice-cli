@@ -53,7 +53,7 @@ class DefaultGroup(click.Group):
 
 
 @click.group(cls=DefaultGroup)
-@click.version_option(package_name="invoice-maker")
+@click.version_option(package_name="invoice-cli")
 def main():
     """Agent-friendly CLI invoice generator for UK contractors."""
 

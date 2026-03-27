@@ -226,7 +226,7 @@ wheels = [
 ]
 
 [[package]]
-name = "invoice-maker"
+name = "invoice-cli"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

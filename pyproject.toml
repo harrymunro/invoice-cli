@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "invoice-maker"
+name = "invoice-cli"
 version = "1.0.0"
 description = "Agent-friendly CLI invoice generator for UK contractors"
 readme = "README.md"
@@ -39,10 +39,13 @@ dev = [
 invoice = "invoice_maker.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/harrymunro/invoice-maker"
-Repository = "https://github.com/harrymunro/invoice-maker"
-Issues = "https://github.com/harrymunro/invoice-maker/issues"
-Changelog = "https://github.com/harrymunro/invoice-maker/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/harrymunro/invoice-cli"
+Repository = "https://github.com/harrymunro/invoice-cli"
+Issues = "https://github.com/harrymunro/invoice-cli/issues"
+Changelog = "https://github.com/harrymunro/invoice-cli/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/invoice_maker"]
 
 [tool.ruff]
 target-version = "py311"

@@ -1,4 +1,4 @@
-# invoice-maker
+# invoice-cli
 
 Agent-friendly CLI invoice generator for UK contractors.
 
@@ -18,9 +18,9 @@ Generate professional PDF invoices from a simple YAML config. Designed to be cal
 ## Installation
 
 ```bash
-pip install invoice-maker
+pip install invoice-cli
 # or
-pipx install invoice-maker
+pipx install invoice-cli
 ```
 
 ## Quick Start

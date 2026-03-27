@@ -2,7 +2,7 @@
 
 ## Open Source License
 
-invoice-maker is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+invoice-cli is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
 
 This means you can freely:
 - Use it for personal or business invoicing
@@ -16,7 +16,7 @@ As long as you:
 
 ## Commercial License
 
-If your organisation cannot comply with the AGPL-3.0 (for example, you want to integrate invoice-maker into proprietary software or offer it as part of a commercial service), a commercial license is available.
+If your organisation cannot comply with the AGPL-3.0 (for example, you want to integrate invoice-cli into proprietary software or offer it as part of a commercial service), a commercial license is available.
 
 **Contact:** harry@aspegio.com
 
