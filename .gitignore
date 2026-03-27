@@ -1,0 +1,27 @@
+# Config with sensitive data
+config.yaml
+.invoice-state.yaml
+
+# Generated invoices
+invoices/
+*.pdf
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+
+# Environment
+.env
+.python-version
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,62 @@
+# invoice-maker configuration
+# Copy this file to config.yaml and fill in your details:
+#   cp config.example.yaml config.yaml
+
+company:
+  name: Your Company Ltd
+  number: "12345678"
+  address: |
+    123 Business Street
+    London, England, EC1A 1BB
+  email: invoices@yourcompany.com
+  vat: "123456789"
+
+banks:
+  default:
+    account_name: Your Company Ltd
+    bank_name: Your Bank
+    sort_code: "00-00-00"
+    account_number: "12345678"
+    iban: null
+    bic: null
+    bank_address: null
+    payment_note: null
+
+  # Add more bank accounts as needed:
+  # secondary:
+  #   account_name: Your Company Ltd
+  #   bank_name: Another Bank
+  #   iban: GB00 XXXX 0000 0000 0000 00
+  #   bic: XXXXGB2L
+
+clients:
+  acme:
+    name: Acme Corp
+    address: |
+      456 Client Avenue
+      New York, NY 10001
+      United States
+    contact: Accounts Payable
+    email: ap@acme.example.com
+    currency: USD
+    default_rate: 200
+    default_description: Consulting Services
+    convert_to: GBP
+    po: PO-0001
+    bank: default
+
+  local-client:
+    name: Local Client Ltd
+    address: |
+      789 High Street
+      Manchester, M1 1AA
+    email: accounts@localclient.example.com
+    currency: GBP
+    default_rate: 500
+    default_description: Professional Services
+    payment_terms: net30
+    vat_rate: 20
+
+defaults:
+  payment_terms: net30
+  vat_rate: 0
