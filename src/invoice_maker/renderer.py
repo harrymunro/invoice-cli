@@ -136,9 +136,7 @@ def _build_company_and_invoice_info(
     if company.vat:
         company_info.append(Paragraph(f"VAT: {company.vat}", styles["CompanyDetails"]))
     if company.number:
-        company_info.append(
-            Paragraph(f"Company No: {company.number}", styles["CompanyDetails"])
-        )
+        company_info.append(Paragraph(f"Company No: {company.number}", styles["CompanyDetails"]))
 
     # -- invoice info (right) --
     terms_label = PAYMENT_TERMS.get(invoice.payment_terms, ("Net 30", 30))[0]
@@ -149,9 +147,7 @@ def _build_company_and_invoice_info(
         Paragraph(f"Terms: {terms_label}", styles["InvoiceDetails"]),
     ]
     if invoice.po:
-        invoice_info.append(
-            Paragraph(f"PO #: {invoice.po}", styles["InvoiceDetails"])
-        )
+        invoice_info.append(Paragraph(f"PO #: {invoice.po}", styles["InvoiceDetails"]))
     if invoice.service_start and invoice.service_end:
         period = (
             f"Service Period: {_format_date(invoice.service_start)}"
@@ -159,9 +155,7 @@ def _build_company_and_invoice_info(
         )
         invoice_info.append(Paragraph(period, styles["InvoiceDetails"]))
 
-    details_table = Table(
-        [[company_info, invoice_info]], colWidths=[100 * mm, 70 * mm]
-    )
+    details_table = Table([[company_info, invoice_info]], colWidths=[100 * mm, 70 * mm])
     details_table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
     return [details_table]
 
@@ -194,49 +188,49 @@ def _build_line_items_table(invoice: Invoice) -> list[object]:
     qty_label = f"{item.quantity} {item.unit}"
 
     if has_discount:
-        table_data: list[list[str]] = [
-            ["Description", "Qty", "Rate", "Discount", "Amount"]
-        ]
-        table_data.append([
-            item.description,
-            qty_label,
-            f"{sym}{item.rate:.2f}",
-            f"{item.discount:.0f}%",
-            f"{sym}{item.amount:.2f}",
-        ])
+        table_data: list[list[str]] = [["Description", "Qty", "Rate", "Discount", "Amount"]]
+        table_data.append(
+            [
+                item.description,
+                qty_label,
+                f"{sym}{item.rate:.2f}",
+                f"{item.discount:.0f}%",
+                f"{sym}{item.amount:.2f}",
+            ]
+        )
         for expense in invoice.expenses:
-            table_data.append([
-                expense.description, "", "", "", f"{sym}{expense.amount:.2f}"
-            ])
+            table_data.append([expense.description, "", "", "", f"{sym}{expense.amount:.2f}"])
         col_widths = [70 * mm, 22 * mm, 25 * mm, 23 * mm, 30 * mm]
     else:
         table_data = [["Description", "Qty", "Rate", "Amount"]]
-        table_data.append([
-            item.description,
-            qty_label,
-            f"{sym}{item.rate:.2f}",
-            f"{sym}{item.amount:.2f}",
-        ])
+        table_data.append(
+            [
+                item.description,
+                qty_label,
+                f"{sym}{item.rate:.2f}",
+                f"{sym}{item.amount:.2f}",
+            ]
+        )
         for expense in invoice.expenses:
-            table_data.append([
-                expense.description, "", "", f"{sym}{expense.amount:.2f}"
-            ])
+            table_data.append([expense.description, "", "", f"{sym}{expense.amount:.2f}"])
         col_widths = [85 * mm, 25 * mm, 30 * mm, 30 * mm]
 
     items_table = Table(table_data, colWidths=col_widths)
     items_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), HexColor("#374151")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("TOPPADDING", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
-            ("TOPPADDING", (0, 1), (-1, -1), 6),
-            ("ALIGN", (1, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#E5E7EB")),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), HexColor("#374151")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#FFFFFF")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                ("TOPPADDING", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
+                ("TOPPADDING", (0, 1), (-1, -1), 6),
+                ("ALIGN", (1, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#E5E7EB")),
+            ]
+        )
     )
     return [items_table]
 
@@ -249,19 +243,23 @@ def _build_totals(invoice: Invoice) -> list[object]:
         ["Subtotal:", f"{sym}{invoice.subtotal:.2f}"],
     ]
     if invoice.vat_rate:
-        totals_data.append([
-            f"VAT ({invoice.vat_rate:.0f}%):",
-            f"{sym}{invoice.vat_amount:.2f}",
-        ])
+        totals_data.append(
+            [
+                f"VAT ({invoice.vat_rate:.0f}%):",
+                f"{sym}{invoice.vat_amount:.2f}",
+            ]
+        )
     totals_data.append(["Total Due:", f"{sym}{invoice.total:.2f}"])
 
     total_row_idx = len(totals_data) - 1
 
     if invoice.converted_total is not None:
-        totals_data.append([
-            f"Converted ({invoice.convert_to} @ {invoice.fx_rate}):",
-            f"{invoice.converted_symbol}{invoice.converted_total:.2f}",
-        ])
+        totals_data.append(
+            [
+                f"Converted ({invoice.convert_to} @ {invoice.fx_rate}):",
+                f"{invoice.converted_symbol}{invoice.converted_total:.2f}",
+            ]
+        )
 
     totals_table = Table(totals_data, colWidths=[35 * mm, 35 * mm])
     table_styles = [
@@ -276,11 +274,13 @@ def _build_totals(invoice: Invoice) -> list[object]:
     ]
     if invoice.converted_total is not None:
         converted_row = total_row_idx + 1
-        table_styles.extend([
-            ("BACKGROUND", (0, converted_row), (-1, converted_row), HexColor("#4B5563")),
-            ("TEXTCOLOR", (0, converted_row), (-1, converted_row), HexColor("#FFFFFF")),
-            ("FONTNAME", (0, converted_row), (-1, converted_row), "Helvetica-Bold"),
-        ])
+        table_styles.extend(
+            [
+                ("BACKGROUND", (0, converted_row), (-1, converted_row), HexColor("#4B5563")),
+                ("TEXTCOLOR", (0, converted_row), (-1, converted_row), HexColor("#FFFFFF")),
+                ("FONTNAME", (0, converted_row), (-1, converted_row), "Helvetica-Bold"),
+            ]
+        )
     totals_table.setStyle(TableStyle(table_styles))
 
     totals_wrapper = Table([[totals_table]], colWidths=[170 * mm])
@@ -298,36 +298,22 @@ def _build_payment_details(
         Paragraph("Payment Details", styles["SectionTitle"]),
     ]
     if bank.account_name:
-        elements.append(
-            Paragraph(f"Account Name: {bank.account_name}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"Account Name: {bank.account_name}", styles["CompanyDetails"]))
     if bank.bank_name:
-        elements.append(
-            Paragraph(f"Bank: {bank.bank_name}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"Bank: {bank.bank_name}", styles["CompanyDetails"]))
     if bank.bank_address:
-        elements.append(
-            Paragraph(f"Bank Address: {bank.bank_address}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"Bank Address: {bank.bank_address}", styles["CompanyDetails"]))
     if bank.sort_code:
-        elements.append(
-            Paragraph(f"Sort Code: {bank.sort_code}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"Sort Code: {bank.sort_code}", styles["CompanyDetails"]))
     if bank.account_number:
         elements.append(
             Paragraph(f"Account Number: {bank.account_number}", styles["CompanyDetails"])
         )
     if bank.iban:
-        elements.append(
-            Paragraph(f"IBAN: {bank.iban}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"IBAN: {bank.iban}", styles["CompanyDetails"]))
     if bank.bic:
-        elements.append(
-            Paragraph(f"BIC/SWIFT: {bank.bic}", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"BIC/SWIFT: {bank.bic}", styles["CompanyDetails"]))
     if bank.payment_note:
         elements.append(Spacer(1, 2 * mm))
-        elements.append(
-            Paragraph(f"<i>{bank.payment_note}</i>", styles["CompanyDetails"])
-        )
+        elements.append(Paragraph(f"<i>{bank.payment_note}</i>", styles["CompanyDetails"]))
     return elements

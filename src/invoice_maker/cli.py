@@ -229,9 +229,7 @@ def list_clients(config_path, use_json):
             click.echo("Configured clients:")
             for c in clients_data:
                 symbol = CURRENCIES.get(c["currency"], c["currency"])
-                click.echo(
-                    f"  {c['key']:15s} {c['name']:25s} {symbol}{c['default_rate']:.2f}/day"
-                )
+                click.echo(f"  {c['key']:15s} {c['name']:25s} {symbol}{c['default_rate']:.2f}/day")
     except ConfigError as e:
         if use_json:
             click.echo(format_error_json(command="list-clients", error=str(e)))
@@ -438,9 +436,7 @@ def _parse_expenses(expense_args: tuple[str, ...]) -> tuple[Expense, ...]:
     expenses = []
     for exp in expense_args:
         if ":" not in exp:
-            raise click.ClickException(
-                f"Invalid expense format '{exp}'. Use 'description:amount'"
-            )
+            raise click.ClickException(f"Invalid expense format '{exp}'. Use 'description:amount'")
         desc_part, amount_part = exp.rsplit(":", 1)
         try:
             expenses.append(Expense(description=desc_part.strip(), amount=float(amount_part)))
@@ -451,9 +447,7 @@ def _parse_expenses(expense_args: tuple[str, ...]) -> tuple[Expense, ...]:
     return tuple(expenses)
 
 
-def _resolve_vat(
-    *, cli_vat: float | None, client, config: dict
-) -> float | None:
+def _resolve_vat(*, cli_vat: float | None, client, config: dict) -> float | None:
     """Resolve VAT rate from CLI flag, client config, or global defaults."""
     if cli_vat is not None:
         return cli_vat
